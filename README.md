@@ -447,13 +447,14 @@ echo "Remote Output Port: $REMOTE_OUTPUT_ID"
 
 **Enable both remote ports for transmission:**
 
-For each port, you need to GET its current revision version, then PUT an update:
+> **NiFi 2.x note:** Individual remote port endpoints (`GET /remote-process-groups/{id}/input-ports/{port-id}`) return HTTP 405. You must get the revision from the **parent RPG** instead. Each PUT to a remote port increments the RPG's revision.
 
 ```bash
-# Enable remote input port
-VER=$(curl -sk "$C1/nifi-api/remote-process-groups/${RPG_ID}/input-ports/${REMOTE_INPUT_ID}" \
+# Get the RPG revision (used for both port updates)
+VER=$(curl -sk "$C1/nifi-api/remote-process-groups/${RPG_ID}" \
   -H "Authorization: Bearer $C1_TOKEN" | jq -r '.revision.version')
 
+# Enable remote input port
 curl -sk -X PUT "$C1/nifi-api/remote-process-groups/${RPG_ID}/input-ports/${REMOTE_INPUT_ID}" \
   -H "Authorization: Bearer $C1_TOKEN" \
   -H "Content-Type: application/json" \
@@ -467,10 +468,11 @@ curl -sk -X PUT "$C1/nifi-api/remote-process-groups/${RPG_ID}/input-ports/${REMO
     }
   }' | jq '{id: .id, connected: .remoteProcessGroupPort.connected}'
 
-# Enable remote output port
-VER=$(curl -sk "$C1/nifi-api/remote-process-groups/${RPG_ID}/output-ports/${REMOTE_OUTPUT_ID}" \
+# Re-fetch the RPG revision (it incremented after the input port update)
+VER=$(curl -sk "$C1/nifi-api/remote-process-groups/${RPG_ID}" \
   -H "Authorization: Bearer $C1_TOKEN" | jq -r '.revision.version')
 
+# Enable remote output port
 curl -sk -X PUT "$C1/nifi-api/remote-process-groups/${RPG_ID}/output-ports/${REMOTE_OUTPUT_ID}" \
   -H "Authorization: Bearer $C1_TOKEN" \
   -H "Content-Type: application/json" \

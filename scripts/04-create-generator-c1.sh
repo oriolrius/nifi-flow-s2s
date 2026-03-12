@@ -30,46 +30,43 @@ REMOTE_INPUT_ID=$(echo "$REMOTE_INPUT" | jq -r '.id')
 [ -n "$REMOTE_INPUT_ID" ] && [ "$REMOTE_INPUT_ID" != "null" ] || fail "Remote input port '${INPUT_PORT_NAME}' not found in RPG"
 ok "Remote Input Port: $REMOTE_INPUT_ID"
 
+# Get the RPG revision (NiFi 2.x does not support GET on individual remote port endpoints)
+step "Getting RPG revision..."
+RPG_DATA=$(nifi_api GET "${C1_API_URL}/nifi-api/remote-process-groups/${RPG_ID}" "" "$C1_TOKEN")
+RPG_VERSION=$(echo "$RPG_DATA" | jq -r '.revision.version')
+
+# Find the remote output port (to-cluster01) from the same RPG response
+step "Looking up remote output port '${OUTPUT_PORT_NAME}'..."
+REMOTE_OUTPUT_ID=$(echo "$RPG_DATA" | jq -r ".component.contents.outputPorts[] | select(.name==\"${OUTPUT_PORT_NAME}\") | .id")
+[ -n "$REMOTE_OUTPUT_ID" ] && [ "$REMOTE_OUTPUT_ID" != "null" ] || fail "Remote output port '${OUTPUT_PORT_NAME}' not found in RPG"
+ok "Remote Output Port: $REMOTE_OUTPUT_ID"
+
 # Enable the remote input port for transmission
 step "Enabling remote input port for transmission..."
-REMOTE_INPUT_VERSION=$(nifi_api GET "${C1_API_URL}/nifi-api/remote-process-groups/${RPG_ID}/input-ports/${REMOTE_INPUT_ID}" "" "$C1_TOKEN" \
-    | jq -r '.revision.version')
 nifi_api PUT "${C1_API_URL}/nifi-api/remote-process-groups/${RPG_ID}/input-ports/${REMOTE_INPUT_ID}" \
     "{
-        \"revision\": {\"version\": ${REMOTE_INPUT_VERSION}},
+        \"revision\": {\"version\": ${RPG_VERSION}},
         \"remoteProcessGroupPort\": {
             \"id\": \"${REMOTE_INPUT_ID}\",
             \"groupId\": \"${RPG_ID}\",
             \"useCompression\": false,
-            \"concurrentlySchedulableTaskCount\": 1,
-            \"connected\": true,
-            \"batchSettings\": {\"count\": 0, \"size\": \"0 B\", \"duration\": \"0 sec\"}
+            \"concurrentlySchedulableTaskCount\": 1
         }
     }" "$C1_TOKEN" > /dev/null
 ok "Remote input port enabled"
 
-# Find the remote output port (to-cluster01)
-step "Looking up remote output port '${OUTPUT_PORT_NAME}'..."
-REMOTE_OUTPUT=$(nifi_api GET "${C1_API_URL}/nifi-api/remote-process-groups/${RPG_ID}" "" "$C1_TOKEN" \
-    | jq -r ".component.contents.outputPorts[] | select(.name==\"${OUTPUT_PORT_NAME}\")")
-REMOTE_OUTPUT_ID=$(echo "$REMOTE_OUTPUT" | jq -r '.id')
-[ -n "$REMOTE_OUTPUT_ID" ] && [ "$REMOTE_OUTPUT_ID" != "null" ] || fail "Remote output port '${OUTPUT_PORT_NAME}' not found in RPG"
-ok "Remote Output Port: $REMOTE_OUTPUT_ID"
-
-# Enable the remote output port for transmission
+# Enable the remote output port for transmission (revision incremented after input port update)
 step "Enabling remote output port for transmission..."
-REMOTE_OUTPUT_VERSION=$(nifi_api GET "${C1_API_URL}/nifi-api/remote-process-groups/${RPG_ID}/output-ports/${REMOTE_OUTPUT_ID}" "" "$C1_TOKEN" \
+RPG_VERSION=$(nifi_api GET "${C1_API_URL}/nifi-api/remote-process-groups/${RPG_ID}" "" "$C1_TOKEN" \
     | jq -r '.revision.version')
 nifi_api PUT "${C1_API_URL}/nifi-api/remote-process-groups/${RPG_ID}/output-ports/${REMOTE_OUTPUT_ID}" \
     "{
-        \"revision\": {\"version\": ${REMOTE_OUTPUT_VERSION}},
+        \"revision\": {\"version\": ${RPG_VERSION}},
         \"remoteProcessGroupPort\": {
             \"id\": \"${REMOTE_OUTPUT_ID}\",
             \"groupId\": \"${RPG_ID}\",
             \"useCompression\": false,
-            \"concurrentlySchedulableTaskCount\": 1,
-            \"connected\": true,
-            \"batchSettings\": {\"count\": 0, \"size\": \"0 B\", \"duration\": \"0 sec\"}
+            \"concurrentlySchedulableTaskCount\": 1
         }
     }" "$C1_TOKEN" > /dev/null
 ok "Remote output port enabled"

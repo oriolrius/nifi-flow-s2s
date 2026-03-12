@@ -8,6 +8,7 @@ This project documents and automates a bidirectional **Site-to-Site (S2S)** data
 
 - [Overview](#overview)
 - [How Site-to-Site Works](#how-site-to-site-works)
+- [How NiFi Clustering Works](#how-nifi-clustering-works)
 - [Infrastructure](#infrastructure)
 - [Prerequisites](#prerequisites)
 - [Authentication](#authentication)
@@ -104,6 +105,92 @@ We use **HTTP transport** because it reuses the existing HTTPS port (8443), requ
 | **Output Port** | A root-level port on the sending cluster that makes FlowFiles available for remote pull. Must have `allowRemoteAccess: true`. |
 | **Remote Process Group (RPG)** | A component on the sending cluster that represents a connection to a remote NiFi instance. Contains references to remote Input and Output Ports. |
 | **Transmission** | The RPG state that controls whether data is actively being sent/received. Must be set to `TRANSMITTING` for data to flow. |
+
+---
+
+## How NiFi Clustering Works
+
+NiFi uses a **Zero-Leader** clustering model (since NiFi 1.0). It is neither master-slave nor master-master.
+
+> *"Each node in a NiFi cluster performs the same tasks on the data, but each operates on a different set of data."*
+> — [Apache NiFi Overview](https://nifi.apache.org/nifi-docs/overview.html)
+
+### Zero-Leader Architecture
+
+The dataflow is **replicated to every node** in the cluster. Each node independently runs its own copy of the flow on different data. There is no central coordinator that assigns work — every node is equal.
+
+```
+     NOT this (master-slave):              THIS (zero-leader):
+
+     [Master]                              [c1h1]  [c1h2]  [c1h3]  [c1h4]
+    /   |   \                                ||      ||      ||      ||
+ [s1] [s2] [s3]                           Same flow runs independently
+                                          on ALL 4 nodes in parallel
+```
+
+### Special Roles (elected by ZooKeeper)
+
+ZooKeeper elects two administrative roles. Neither is a "master" — if the elected node dies, ZooKeeper automatically elects another.
+
+| Role | Responsibility | Elected by |
+|------|---------------|------------|
+| **Cluster Coordinator** | Receives heartbeats from all nodes, connects/disconnects nodes, replicates UI changes to all nodes | ZooKeeper (auto-failover) |
+| **Primary Node** | Runs processors that are configured for "Primary Node" execution only | ZooKeeper (auto-failover) |
+
+### Why GenerateFlowFile Fires 4 Times Per Minute
+
+Since the flow is replicated to all nodes, GenerateFlowFile (scheduled at "1 min") runs independently on **each** of the 4 nodes:
+
+```
+c1h1: GenerateFlowFile fires at :48 → creates 1 FlowFile
+c1h2: GenerateFlowFile fires at :57 → creates 1 FlowFile
+c1h3: GenerateFlowFile fires at :42 → creates 1 FlowFile
+c1h4: GenerateFlowFile fires at :23 → creates 1 FlowFile
+                                       ─────────────────
+                                       = 4 FlowFiles/min (not 1!)
+```
+
+To run a processor on only one node, set its execution to **"Primary Node"** instead of **"All Nodes"** in the scheduling configuration.
+
+### How S2S Distributes Data Across Clusters
+
+The RPG does **not** use a fixed mapping like c1h1→c2h1. Instead, it uses load-balanced peer discovery:
+
+> *"The RPG will first connect to the remote instance whose URL is configured to determine which nodes are in the cluster and how busy each node is. This information is then used to load balance the data that is pushed to each node."*
+> — [Apache NiFi User Guide](https://nifi.apache.org/nifi-docs/user-guide.html)
+
+The process:
+
+1. RPG is configured with **one URL** (`https://nifi.c2h1.dev.ymbihq.local:8443`)
+2. RPG calls `GET /nifi-api/site-to-site` on that URL → discovers **all 4** Cluster 2 nodes
+3. RPG distributes FlowFiles across all Cluster 2 nodes based on **load** (weighted by how busy each node is, not strict round-robin)
+4. Periodically re-checks to adapt to nodes joining or leaving the cluster
+
+The result is a **full mesh** — every C1 node can send to every C2 node:
+
+```
+SENDING (Cluster 1 → Cluster 2):
+
+  c1h1 → c2h1, c2h2, c2h3, c2h4  (rotates target each minute)
+  c1h2 → c2h1, c2h2, c2h3, c2h4
+  c1h3 → c2h1, c2h2, c2h3, c2h4
+  c1h4 → c2h1, c2h2, c2h3, c2h4
+
+RESPONSES (Cluster 2 → Cluster 1):  Same pattern in reverse.
+```
+
+Each C1 node has its own RPG instance that independently maintains connections to all discovered C2 peers and picks the least-loaded one for each transfer.
+
+### Quick Reference
+
+| Question | Answer |
+|----------|--------|
+| Clustering model? | **Zero-Leader** — no master, all nodes are equal |
+| Who generates data? | **Every node** independently (4 nodes = 4x throughput) |
+| Who processes data? | **Every node** that receives data from S2S |
+| S2S routing pattern? | **Load-balanced full mesh** — any C1 node to any C2 node |
+| What if a node dies? | ZooKeeper detects it, RPG stops sending to it, other nodes continue |
+| How to run on one node only? | Set processor execution to **"Primary Node"** |
 
 ---
 

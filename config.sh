@@ -7,6 +7,14 @@
 # Both clusters use HTTPS on port 8443 with mTLS from a shared CA.
 # S2S uses HTTP transport protocol (over HTTPS, port 8443).
 
+# --- Load .env if present ---
+ENV_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/.env"
+if [ -f "$ENV_FILE" ]; then
+    set -a
+    source "$ENV_FILE"
+    set +a
+fi
+
 # --- Cluster 1 (sender) ---
 C1_API_URL="https://nifi.c1h1.dev.ymbihq.local:8443"
 

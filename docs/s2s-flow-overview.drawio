@@ -1,0 +1,90 @@
+<mxfile host="65bd71144e">
+    <diagram id="s2s-flow-overview" name="S2S Flow Overview">
+        <mxGraphModel dx="1760" dy="806" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="700" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="2" value="NiFi Site-to-Site Flow Overview" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#333333;" parent="1" vertex="1">
+                    <mxGeometry x="400" y="20" width="500" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="10" value="CLUSTER 1 (Sender)&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal;&quot;&gt;nifi.c1h*.dev.ymbihq.local&lt;/font&gt;" style="swimlane;html=1;startSize=50;rounded=1;arcSize=5;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=14;fontColor=#333333;swimlaneLine=1;shadow=1;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="80" width="480" height="520" as="geometry"/>
+                </mxCell>
+                <mxCell id="11" value="&lt;b&gt;GenerateFlowFile&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot;&gt;Content: &quot;Hello from Cluster1&quot;&lt;br&gt;Schedule: every 1 min&lt;br&gt;Runs on: All Nodes (4x/min)&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#1e88e5;strokeColor=#005cb2;fontColor=#FFFFFF;fontSize=13;shadow=1;" parent="10" vertex="1">
+                    <mxGeometry x="140" y="70" width="220" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="12" value="&lt;b&gt;Remote Process Group&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot;&gt;Target: nifi.c2h1:8443&lt;br&gt;Protocol: HTTP (S2S)&lt;br&gt;State: TRANSMITTING&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ff9800;strokeColor=#c66900;fontColor=#FFFFFF;fontSize=13;shadow=1;" parent="10" vertex="1">
+                    <mxGeometry x="140" y="240" width="220" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="13" value="&lt;b&gt;LogResponse&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot;&gt;Type: LogAttribute&lt;br&gt;Logs all attributes&lt;br&gt;Auto-terminates: success&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#1e88e5;strokeColor=#005cb2;fontColor=#FFFFFF;fontSize=13;shadow=1;" parent="10" vertex="1">
+                    <mxGeometry x="140" y="400" width="220" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="14" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#1565c0;endArrow=block;endFill=1;" parent="10" source="11" target="12" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="15" value="success" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=11;fontStyle=2;fontColor=#1565c0;" parent="14" vertex="1" connectable="0">
+                    <mxGeometry x="-0.2" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="16" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#1565c0;endArrow=block;endFill=1;" parent="10" source="12" target="13" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="17" value="response" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=11;fontStyle=2;fontColor=#1565c0;" parent="16" vertex="1" connectable="0">
+                    <mxGeometry x="-0.2" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="20" value="CLUSTER 2 (Receiver / Processor)&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal;&quot;&gt;nifi.c2h*.dev.ymbihq.local&lt;/font&gt;" style="swimlane;html=1;startSize=50;rounded=1;arcSize=5;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;fontColor=#333333;swimlaneLine=1;shadow=1;" parent="1" vertex="1">
+                    <mxGeometry x="820" y="80" width="480" height="520" as="geometry"/>
+                </mxCell>
+                <mxCell id="21" value="&lt;b&gt;Input Port&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot;&gt;from-cluster01&lt;br&gt;allowRemoteAccess: true&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#43a047;strokeColor=#2e7d32;fontColor=#FFFFFF;fontSize=13;shadow=1;" parent="20" vertex="1">
+                    <mxGeometry x="140" y="70" width="220" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="22" value="&lt;b&gt;UpdateAttribute&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot;&gt;Add-Response-Metadata&lt;br&gt;processed.by = cluster02&lt;br&gt;response.status = SUCCESS&lt;br&gt;processed.timestamp = ${now()}&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#43a047;strokeColor=#2e7d32;fontColor=#FFFFFF;fontSize=13;shadow=1;" parent="20" vertex="1">
+                    <mxGeometry x="140" y="220" width="220" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="23" value="&lt;b&gt;Output Port&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot;&gt;to-cluster01&lt;br&gt;allowRemoteAccess: true&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#43a047;strokeColor=#2e7d32;fontColor=#FFFFFF;fontSize=13;shadow=1;" parent="20" vertex="1">
+                    <mxGeometry x="140" y="410" width="220" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="24" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#2e7d32;endArrow=block;endFill=1;" parent="20" source="21" target="22" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="25" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#2e7d32;endArrow=block;endFill=1;" parent="20" source="22" target="23" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="26" value="success" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=11;fontStyle=2;fontColor=#2e7d32;" parent="25" vertex="1" connectable="0">
+                    <mxGeometry x="-0.2" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="30" style="rounded=1;curved=0;html=1;strokeWidth=3;strokeColor=#e65100;endArrow=block;endFill=1;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="12" target="21" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="660" y="347"/>
+                            <mxPoint x="660" y="190"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="31" value="&lt;b&gt;S2S Push&lt;/b&gt;&lt;br&gt;HTTPS :8443" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=12;fontColor=#e65100;labelBackgroundColor=#FFFFFF;" parent="30" vertex="1" connectable="0">
+                    <mxGeometry x="0.1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="32" style="rounded=1;curved=0;html=1;strokeWidth=3;strokeColor=#e65100;endArrow=block;endFill=1;dashed=1;dashPattern=8 4;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.7;entryDx=0;entryDy=0;" parent="1" source="23" target="12" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="740" y="530"/>
+                            <mxPoint x="740" y="390"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="33" value="&lt;b&gt;S2S Pull&lt;/b&gt;&lt;br&gt;HTTPS :8443" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=12;fontColor=#e65100;labelBackgroundColor=#FFFFFF;" parent="32" vertex="1" connectable="0">
+                    <mxGeometry x="-0.1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

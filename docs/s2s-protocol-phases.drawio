@@ -1,0 +1,222 @@
+<mxfile host="app.diagrams.net" modified="2026-03-12T00:00:00.000Z" agent="Claude" version="24.7.17">
+  <diagram id="s2s-protocol-phases" name="S2S Protocol Phases">
+    <mxGraphModel dx="1434" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Title -->
+        <mxCell id="2" value="Site-to-Site Protocol Phases" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="400" y="15" width="500" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Phase 1 Background -->
+        <mxCell id="5" value="" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#90caf9;strokeWidth=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="400" height="810" as="geometry"/>
+        </mxCell>
+        <mxCell id="6" value="Phase 1: TLS Handshake (mTLS)" style="text;html=1;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;fontColor=#1565c0;" vertex="1" parent="1">
+          <mxGeometry x="60" y="70" width="360" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- Phase 2 Background -->
+        <mxCell id="7" value="" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#ffe082;strokeWidth=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="470" y="60" width="400" height="810" as="geometry"/>
+        </mxCell>
+        <mxCell id="8" value="Phase 2: Peer Negotiation" style="text;html=1;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;fontColor=#f57f17;" vertex="1" parent="1">
+          <mxGeometry x="490" y="70" width="360" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- Phase 3 Background -->
+        <mxCell id="9" value="" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#a5d6a7;strokeWidth=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="900" y="60" width="460" height="810" as="geometry"/>
+        </mxCell>
+        <mxCell id="10" value="Phase 3: Data Transfer" style="text;html=1;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;fontColor=#2e7d32;" vertex="1" parent="1">
+          <mxGeometry x="920" y="70" width="420" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- Phase 1: Cluster 1 and Cluster 2 lifelines -->
+        <mxCell id="20" value="&lt;b&gt;Cluster 1&lt;/b&gt;&lt;br&gt;(RPG)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#1e88e5;strokeColor=#005cb2;fontColor=#FFFFFF;fontSize=13;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="70" y="110" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="21" value="&lt;b&gt;Cluster 2&lt;/b&gt;&lt;br&gt;(Target)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#43a047;strokeColor=#2e7d32;fontColor=#FFFFFF;fontSize=13;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="290" y="110" width="120" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Phase 1 lifelines -->
+        <mxCell id="22" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;strokeColor=#999999;strokeWidth=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="129" y="160" width="1" height="690" as="geometry"/>
+        </mxCell>
+        <mxCell id="23" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;strokeColor=#999999;strokeWidth=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="349" y="160" width="1" height="690" as="geometry"/>
+        </mxCell>
+
+        <!-- Phase 1 messages -->
+        <mxCell id="30" style="html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#1565c0;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="130" y="200" as="sourcePoint"/>
+            <mxPoint x="350" y="200" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="31" value="ClientHello" style="edgeLabel;html=1;fontSize=11;fontColor=#1565c0;" vertex="1" connectable="0" parent="30">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
+        </mxCell>
+
+        <mxCell id="32" style="html=1;rounded=0;strokeWidth=2;strokeColor=#2e7d32;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="250" as="sourcePoint"/>
+            <mxPoint x="130" y="250" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="33" value="ServerHello" style="edgeLabel;html=1;fontSize=11;fontColor=#2e7d32;" vertex="1" connectable="0" parent="32">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
+        </mxCell>
+
+        <mxCell id="34" style="html=1;rounded=0;strokeWidth=2;strokeColor=#1565c0;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="130" y="300" as="sourcePoint"/>
+            <mxPoint x="350" y="300" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="35" value="Certificate (C1)" style="edgeLabel;html=1;fontSize=11;fontColor=#1565c0;" vertex="1" connectable="0" parent="34">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
+        </mxCell>
+
+        <mxCell id="36" style="html=1;rounded=0;strokeWidth=2;strokeColor=#2e7d32;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="350" as="sourcePoint"/>
+            <mxPoint x="130" y="350" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="37" value="Certificate (C2)" style="edgeLabel;html=1;fontSize=11;fontColor=#2e7d32;" vertex="1" connectable="0" parent="36">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
+        </mxCell>
+
+        <mxCell id="38" style="html=1;rounded=0;strokeWidth=2;strokeColor=#1565c0;endArrow=block;endFill=1;startArrow=block;startFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="130" y="400" as="sourcePoint"/>
+            <mxPoint x="350" y="400" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="39" value="Verify CA (both sides)" style="edgeLabel;html=1;fontSize=11;fontColor=#666666;" vertex="1" connectable="0" parent="38">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
+        </mxCell>
+
+        <!-- Phase 1 result -->
+        <mxCell id="40" value="Both certs signed by&lt;br&gt;shared CA = Trust OK" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#c8e6c9;strokeColor=#66bb6a;fontSize=12;fontStyle=1;fontColor=#2e7d32;" vertex="1" parent="1">
+          <mxGeometry x="130" y="440" width="200" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Phase 2: actors -->
+        <mxCell id="50" value="&lt;b&gt;RPG&lt;/b&gt;&lt;br&gt;(Cluster 1)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ff9800;strokeColor=#c66900;fontColor=#FFFFFF;fontSize=13;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="110" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="51" value="&lt;b&gt;Cluster 2&lt;/b&gt;&lt;br&gt;(any node)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#43a047;strokeColor=#2e7d32;fontColor=#FFFFFF;fontSize=13;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="110" width="120" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Phase 2 lifelines -->
+        <mxCell id="52" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;strokeColor=#999999;strokeWidth=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="559" y="160" width="1" height="690" as="geometry"/>
+        </mxCell>
+        <mxCell id="53" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;strokeColor=#999999;strokeWidth=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="779" y="160" width="1" height="690" as="geometry"/>
+        </mxCell>
+
+        <!-- Phase 2 messages -->
+        <mxCell id="54" style="html=1;rounded=0;strokeWidth=2;strokeColor=#e65100;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="560" y="220" as="sourcePoint"/>
+            <mxPoint x="780" y="220" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="55" value="GET /nifi-api/site-to-site" style="edgeLabel;html=1;fontSize=11;fontColor=#e65100;fontStyle=1;" vertex="1" connectable="0" parent="54">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
+        </mxCell>
+
+        <mxCell id="56" style="html=1;rounded=0;strokeWidth=2;strokeColor=#2e7d32;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="780" y="280" as="sourcePoint"/>
+            <mxPoint x="560" y="280" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="57" value="Peer list (all nodes)" style="edgeLabel;html=1;fontSize=11;fontColor=#2e7d32;fontStyle=1;" vertex="1" connectable="0" parent="56">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
+        </mxCell>
+
+        <!-- Discovered nodes box -->
+        <mxCell id="58" value="&lt;b&gt;Discovered Peers:&lt;/b&gt;&lt;br&gt;c2h1 (10.2.0.161)&lt;br&gt;c2h2 (10.2.0.162)&lt;br&gt;c2h3 (10.2.0.163)&lt;br&gt;c2h4 (10.2.0.164)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#ff9800;fontSize=11;fontColor=#333333;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="530" y="320" width="180" height="100" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="59" value="RPG only needs ONE URL.&lt;br&gt;It discovers all nodes&lt;br&gt;automatically." style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#fff9c4;strokeColor=#f9a825;fontSize=11;fontStyle=2;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="530" y="440" width="180" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Phase 3: nodes -->
+        <mxCell id="70" value="&lt;b&gt;RPG&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ff9800;strokeColor=#c66900;fontColor=#FFFFFF;fontSize=13;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="930" y="110" width="100" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="71" value="c2h1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#43a047;strokeColor=#2e7d32;fontColor=#FFFFFF;fontSize=12;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="120" width="80" height="35" as="geometry"/>
+        </mxCell>
+        <mxCell id="72" value="c2h2" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#43a047;strokeColor=#2e7d32;fontColor=#FFFFFF;fontSize=12;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="170" width="80" height="35" as="geometry"/>
+        </mxCell>
+        <mxCell id="73" value="c2h3" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#43a047;strokeColor=#2e7d32;fontColor=#FFFFFF;fontSize=12;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="220" width="80" height="35" as="geometry"/>
+        </mxCell>
+        <mxCell id="74" value="c2h4" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#43a047;strokeColor=#2e7d32;fontColor=#FFFFFF;fontSize=12;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="270" width="80" height="35" as="geometry"/>
+        </mxCell>
+
+        <!-- Phase 3 arrows -->
+        <mxCell id="80" style="html=1;rounded=1;curved=0;strokeWidth=2;strokeColor=#e65100;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1030" y="130" as="sourcePoint"/>
+            <mxPoint x="1220" y="130" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="81" value="FlowFile 1" style="edgeLabel;html=1;fontSize=10;fontColor=#e65100;" vertex="1" connectable="0" parent="80">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
+        </mxCell>
+
+        <mxCell id="82" style="html=1;rounded=1;curved=0;strokeWidth=2;strokeColor=#e65100;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1030" y="145" as="sourcePoint"/>
+            <mxPoint x="1220" y="237" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="83" value="FlowFile 2" style="edgeLabel;html=1;fontSize=10;fontColor=#e65100;" vertex="1" connectable="0" parent="82">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
+        </mxCell>
+
+        <mxCell id="84" style="html=1;rounded=1;curved=0;strokeWidth=2;strokeColor=#e65100;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1030" y="150" as="sourcePoint"/>
+            <mxPoint x="1220" y="287" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="85" value="FlowFile 3" style="edgeLabel;html=1;fontSize=10;fontColor=#e65100;" vertex="1" connectable="0" parent="84">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
+        </mxCell>
+
+        <mxCell id="86" style="html=1;rounded=1;curved=0;strokeWidth=2;strokeColor=#e65100;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1030" y="140" as="sourcePoint"/>
+            <mxPoint x="1220" y="187" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="87" value="FlowFile 4" style="edgeLabel;html=1;fontSize=10;fontColor=#e65100;" vertex="1" connectable="0" parent="86">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
+        </mxCell>
+
+        <!-- Phase 3 note -->
+        <mxCell id="90" value="&lt;b&gt;Load balanced&lt;/b&gt;&lt;br&gt;FlowFiles distributed across&lt;br&gt;all discovered peers,&lt;br&gt;weighted by node load." style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#66bb6a;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="330" width="200" height="70" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

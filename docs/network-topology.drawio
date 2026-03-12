@@ -1,0 +1,111 @@
+<mxfile host="app.diagrams.net" modified="2026-03-12T00:00:00.000Z" agent="Claude" version="24.7.17">
+  <diagram id="network-topology" name="Network Topology">
+    <mxGraphModel dx="1434" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Title -->
+        <mxCell id="2" value="Network Topology — ZeroTier VPN" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="350" y="15" width="500" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Cluster 1 Container -->
+        <mxCell id="10" value="Cluster 1 — Sender" style="swimlane;html=1;startSize=35;rounded=1;arcSize=5;fillColor=#e3f2fd;strokeColor=#1565c0;fontStyle=1;fontSize=14;fontColor=#1565c0;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="300" height="540" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="11" value="&lt;b&gt;c1h1&lt;/b&gt;&lt;br&gt;10.2.0.151&lt;br&gt;&lt;font color=&quot;#1565c0&quot;&gt;NiFi + ZooKeeper&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#1e88e5;strokeColor=#005cb2;fontColor=#FFFFFF;fontSize=12;shadow=1;" vertex="1" parent="10">
+          <mxGeometry x="50" y="50" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="12" value="&lt;b&gt;c1h2&lt;/b&gt;&lt;br&gt;10.2.0.152&lt;br&gt;&lt;font color=&quot;#1565c0&quot;&gt;NiFi + ZooKeeper&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#1e88e5;strokeColor=#005cb2;fontColor=#FFFFFF;fontSize=12;shadow=1;" vertex="1" parent="10">
+          <mxGeometry x="50" y="140" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="13" value="&lt;b&gt;c1h3&lt;/b&gt;&lt;br&gt;10.2.0.153&lt;br&gt;&lt;font color=&quot;#1565c0&quot;&gt;NiFi + ZooKeeper&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#1e88e5;strokeColor=#005cb2;fontColor=#FFFFFF;fontSize=12;shadow=1;" vertex="1" parent="10">
+          <mxGeometry x="50" y="230" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="14" value="&lt;b&gt;c1h4&lt;/b&gt;&lt;br&gt;10.2.0.154&lt;br&gt;&lt;font color=&quot;#ffb74d&quot;&gt;NiFi only&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#1565c0;strokeColor=#003c8f;fontColor=#FFFFFF;fontSize=12;shadow=1;" vertex="1" parent="10">
+          <mxGeometry x="50" y="320" width="200" height="70" as="geometry"/>
+        </mxCell>
+
+        <!-- Ports legend C1 -->
+        <mxCell id="15" value="&lt;b&gt;Ports:&lt;/b&gt;&lt;br&gt;8443 — HTTPS / S2S&lt;br&gt;11443 — Cluster protocol&lt;br&gt;6342 — Load balancing&lt;br&gt;2181 — ZooKeeper (h1-h3)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#bbdefb;strokeColor=#64b5f6;fontSize=11;fontColor=#333333;align=left;spacingLeft=10;" vertex="1" parent="10">
+          <mxGeometry x="40" y="420" width="220" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- ZeroTier Cloud -->
+        <mxCell id="30" value="&lt;b style=&quot;font-size:16px;&quot;&gt;ZeroTier VPN&lt;/b&gt;&lt;br&gt;&lt;br&gt;10.2.0.0/16&lt;br&gt;&lt;br&gt;Port 8443 (S2S)" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#ff9800;strokeWidth=2;fontSize=13;fontColor=#e65100;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="420" y="200" width="360" height="250" as="geometry"/>
+        </mxCell>
+
+        <!-- Cluster 2 Container -->
+        <mxCell id="40" value="Cluster 2 — Receiver / Processor" style="swimlane;html=1;startSize=35;rounded=1;arcSize=5;fillColor=#e8f5e9;strokeColor=#2e7d32;fontStyle=1;fontSize=14;fontColor=#2e7d32;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="860" y="80" width="300" height="540" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="41" value="&lt;b&gt;c2h1&lt;/b&gt;&lt;br&gt;10.2.0.161&lt;br&gt;&lt;font color=&quot;#2e7d32&quot;&gt;NiFi + ZooKeeper&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#43a047;strokeColor=#2e7d32;fontColor=#FFFFFF;fontSize=12;shadow=1;" vertex="1" parent="40">
+          <mxGeometry x="50" y="50" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="42" value="&lt;b&gt;c2h2&lt;/b&gt;&lt;br&gt;10.2.0.162&lt;br&gt;&lt;font color=&quot;#2e7d32&quot;&gt;NiFi + ZooKeeper&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#43a047;strokeColor=#2e7d32;fontColor=#FFFFFF;fontSize=12;shadow=1;" vertex="1" parent="40">
+          <mxGeometry x="50" y="140" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="43" value="&lt;b&gt;c2h3&lt;/b&gt;&lt;br&gt;10.2.0.163&lt;br&gt;&lt;font color=&quot;#2e7d32&quot;&gt;NiFi + ZooKeeper&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#43a047;strokeColor=#2e7d32;fontColor=#FFFFFF;fontSize=12;shadow=1;" vertex="1" parent="40">
+          <mxGeometry x="50" y="230" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="44" value="&lt;b&gt;c2h4&lt;/b&gt;&lt;br&gt;10.2.0.164&lt;br&gt;&lt;font color=&quot;#ffb74d&quot;&gt;NiFi only&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#2e7d32;strokeColor=#1b5e20;fontColor=#FFFFFF;fontSize=12;shadow=1;" vertex="1" parent="40">
+          <mxGeometry x="50" y="320" width="200" height="70" as="geometry"/>
+        </mxCell>
+
+        <!-- Ports legend C2 -->
+        <mxCell id="45" value="&lt;b&gt;Ports:&lt;/b&gt;&lt;br&gt;8443 — HTTPS / S2S&lt;br&gt;11443 — Cluster protocol&lt;br&gt;6342 — Load balancing&lt;br&gt;2181 — ZooKeeper (h1-h3)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#c8e6c9;strokeColor=#81c784;fontSize=11;fontColor=#333333;align=left;spacingLeft=10;" vertex="1" parent="40">
+          <mxGeometry x="40" y="420" width="220" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- Connections: C1 nodes to cloud -->
+        <mxCell id="50" style="rounded=1;curved=0;html=1;strokeWidth=2;strokeColor=#1565c0;endArrow=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="1" source="11">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="440" y="250" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="51" style="rounded=1;curved=0;html=1;strokeWidth=2;strokeColor=#1565c0;endArrow=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="1" source="12">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="440" y="290" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="52" style="rounded=1;curved=0;html=1;strokeWidth=2;strokeColor=#1565c0;endArrow=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="1" source="13">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="440" y="340" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="53" style="rounded=1;curved=0;html=1;strokeWidth=2;strokeColor=#1565c0;endArrow=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="1" source="14">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="440" y="380" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Connections: cloud to C2 nodes -->
+        <mxCell id="60" style="rounded=1;curved=0;html=1;strokeWidth=2;strokeColor=#2e7d32;endArrow=none;" edge="1" parent="1" target="41">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="250" as="sourcePoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="61" style="rounded=1;curved=0;html=1;strokeWidth=2;strokeColor=#2e7d32;endArrow=none;" edge="1" parent="1" target="42">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="290" as="sourcePoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="62" style="rounded=1;curved=0;html=1;strokeWidth=2;strokeColor=#2e7d32;endArrow=none;" edge="1" parent="1" target="43">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="340" as="sourcePoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="63" style="rounded=1;curved=0;html=1;strokeWidth=2;strokeColor=#2e7d32;endArrow=none;" edge="1" parent="1" target="44">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="380" as="sourcePoint"/>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

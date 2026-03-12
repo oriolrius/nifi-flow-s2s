@@ -29,24 +29,7 @@ This project documents and automates a bidirectional **Site-to-Site (S2S)** data
 
 The flow implements a request-response pattern between two NiFi clusters:
 
-```
-  CLUSTER 1 (sender)                                CLUSTER 2 (receiver/processor)
-  nifi.c1h*.dev.ymbihq.local                        nifi.c2h*.dev.ymbihq.local
-
-  +-------------------------+                        +------------------------------+
-  |                         |      S2S push          |                              |
-  |  GenerateFlowFile       |                        |  Input Port                  |
-  |  "Hello from Cluster1"  | -------- HTTPS ------> |  "from-cluster01"            |
-  |  (every 1 min)          |                        |         |                    |
-  |                         |                        |         v                    |
-  |                         |                        |  UpdateAttribute             |
-  |                         |                        |  (adds response metadata)    |
-  |                         |                        |         |                    |
-  |  LogResponse            |      S2S pull          |         v                    |
-  |  (logs all attributes)  | <------ HTTPS -------- |  Output Port                 |
-  |                         |                        |  "to-cluster01"              |
-  +-------------------------+                        +------------------------------+
-```
+![S2S Flow Overview](docs/s2s-flow-overview.png)
 
 **What happens:**
 
@@ -64,21 +47,7 @@ Site-to-Site is NiFi's native protocol for transferring FlowFiles between NiFi i
 
 ### The Three Phases
 
-```
-Phase 1: TLS Handshake           Phase 2: Peer Negotiation         Phase 3: Data Transfer
-
-  Cluster 1        Cluster 2      Cluster 1        Cluster 2        Cluster 1        Cluster 2
-     |                 |              |                 |               |                 |
-     |--- ClientHello -->             |-- GET /site-    |               |== FlowFile 1 ==>|
-     |<-- ServerHello --|             |   to-site ----->|               |== FlowFile 2 ==>|
-     |--- Certificate -->             |<-- peer list ---|               |== FlowFile 3 ==>|
-     |<-- Certificate --|             |   (all nodes)   |               |   (load balanced |
-     |--- Verify CA --->|             |                 |               |    across nodes) |
-     |<-- Verify CA ----|             |                 |               |                 |
-     |                 |              |                 |               |                 |
-  Both certs signed by             RPG discovers all                 Data distributed
-  the same CA = trust OK           cluster2 nodes                    across cluster2 nodes
-```
+![S2S Protocol Phases](docs/s2s-protocol-phases.png)
 
 **Phase 1 - TLS Handshake (mTLS):** Both clusters present certificates signed by the shared CA. Each side validates the other's certificate against its truststore. If either certificate is not trusted, the connection fails immediately.
 
@@ -119,14 +88,7 @@ NiFi uses a **Zero-Leader** clustering model (since NiFi 1.0). It is neither mas
 
 The dataflow is **replicated to every node** in the cluster. Each node independently runs its own copy of the flow on different data. There is no central coordinator that assigns work — every node is equal.
 
-```
-     NOT this (master-slave):              THIS (zero-leader):
-
-     [Master]                              [c1h1]  [c1h2]  [c1h3]  [c1h4]
-    /   |   \                                ||      ||      ||      ||
- [s1] [s2] [s3]                           Same flow runs independently
-                                          on ALL 4 nodes in parallel
-```
+![Clustering and Distribution](docs/clustering-and-distribution.png)
 
 ### Special Roles (elected by ZooKeeper)
 
@@ -168,16 +130,7 @@ The process:
 
 The result is a **full mesh** — every C1 node can send to every C2 node:
 
-```
-SENDING (Cluster 1 → Cluster 2):
-
-  c1h1 → c2h1, c2h2, c2h3, c2h4  (rotates target each minute)
-  c1h2 → c2h1, c2h2, c2h3, c2h4
-  c1h3 → c2h1, c2h2, c2h3, c2h4
-  c1h4 → c2h1, c2h2, c2h3, c2h4
-
-RESPONSES (Cluster 2 → Cluster 1):  Same pattern in reverse.
-```
+*(See full mesh diagram above)*
 
 Each C1 node has its own RPG instance that independently maintains connections to all discovered C2 peers and picks the least-loaded one for each transfer.
 
@@ -228,12 +181,7 @@ Each C1 node has its own RPG instance that independently maintains connections t
 
 S2S traffic flows over ZeroTier between any Cluster 1 node and any Cluster 2 node on port 8443:
 
-```
-c1h1 (10.2.0.151) ──┐                    ┌── c2h1 (10.2.0.161)
-c1h2 (10.2.0.152) ──┤   ZeroTier VPN     ├── c2h2 (10.2.0.162)
-c1h3 (10.2.0.153) ──┼── (10.2.0.0/16) ───┼── c2h3 (10.2.0.163)
-c1h4 (10.2.0.154) ──┘    port 8443       └── c2h4 (10.2.0.164)
-```
+![Network Topology](docs/network-topology.png)
 
 ---
 

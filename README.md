@@ -7,6 +7,7 @@ This project documents and automates a bidirectional **Site-to-Site (S2S)** data
 ## Table of Contents
 
 - [Overview](#overview)
+- [Flow Details — Live Screenshots and Configuration](#flow-details--live-screenshots-and-configuration)
 - [How Site-to-Site Works](#how-site-to-site-works)
 - [How NiFi Clustering Works](#how-nifi-clustering-works)
 - [Infrastructure](#infrastructure)
@@ -38,6 +39,135 @@ The flow implements a request-response pattern between two NiFi clusters:
 3. Cluster 2 receives it on the `from-cluster01` Input Port, routes it through an `UpdateAttribute` processor that stamps response metadata (`processed.by=cluster02`, `response.status=SUCCESS`, etc.).
 4. The enriched FlowFile is placed on the `to-cluster01` Output Port.
 5. Cluster 1's RPG pulls the response back and routes it to a `LogAttribute` processor that logs all attributes.
+
+---
+
+## Flow Details — Live Screenshots and Configuration
+
+### Cluster 1 — Sender Flow
+
+![Cluster 1 Flow — NiFi UI](docs/screenshot-cluster1-flow.png)
+
+The sender flow on Cluster 1 has three components connected in a vertical pipeline:
+
+#### GenerateFlowFile
+
+| Setting | Value |
+|---------|-------|
+| Type | `org.apache.nifi.processors.standard.GenerateFlowFile` |
+| Scheduling | Timer-driven, every **1 min** |
+| Execution | **All Nodes** (runs independently on each of the 4 nodes = 4 FlowFiles/min) |
+| Custom Text | `Hello from Cluster1` |
+| Data Format | Text |
+| Batch Size | 1 |
+| Concurrent Tasks | 1 |
+
+This processor creates a FlowFile with the text `"Hello from Cluster1"` as its content. Because execution is set to "All Nodes", every node in the cluster produces one FlowFile per minute independently.
+
+The `success` relationship connects to the RPG's remote input port `from-cluster01`.
+
+#### Remote Process Group (RPG)
+
+| Setting | Value |
+|---------|-------|
+| Target URI | `https://nifi.c2h1.dev.ymbihq.local:8443` |
+| Transport Protocol | **HTTP** (S2S over HTTPS, port 8443) |
+| Communications Timeout | 30 sec |
+| Yield Duration | 10 sec |
+| State | **Transmitting** |
+
+The RPG represents the connection to Cluster 2. It has two remote ports enabled:
+
+| Remote Port | Direction | Compression | Concurrent Tasks |
+|-------------|-----------|:-----------:|:----------------:|
+| `from-cluster01` | Push (C1 → C2) | Off | 1 |
+| `to-cluster01` | Pull (C2 → C1) | Off | 1 |
+
+**How it works:** The RPG calls `GET /nifi-api/site-to-site` on the target URI to discover all Cluster 2 nodes. It then load-balances FlowFiles across all discovered peers. The screenshot shows `Sent: 20 (380 bytes) → 1` and `Received: 1 → 20 (380 bytes)` in the last 5 minutes, confirming bidirectional data flow.
+
+#### LogResponse
+
+| Setting | Value |
+|---------|-------|
+| Type | `org.apache.nifi.processors.standard.LogAttribute` |
+| Scheduling | Timer-driven, 0 sec (event-driven) |
+| Execution | **All Nodes** |
+| Log Level | info |
+| Log Payload | **true** |
+| Log FlowFile Properties | true |
+| Output Format | Line per Attribute |
+| Auto-terminated | `success` |
+
+This processor receives FlowFiles that come back from Cluster 2 (via the RPG's remote output port `to-cluster01`). It logs every attribute and the payload content to the NiFi application log at INFO level. The `success` relationship is auto-terminated since there's no downstream processor.
+
+### Cluster 2 — Receiver / Processor Flow
+
+![Cluster 2 Flow — NiFi UI](docs/screenshot-cluster2-flow.png)
+
+The receiver flow on Cluster 2 is a three-component pipeline:
+
+#### Input Port: `from-cluster01`
+
+| Setting | Value |
+|---------|-------|
+| Allow Remote Access | **true** |
+| Concurrent Tasks | 1 |
+| State | RUNNING |
+
+This is a root-level Input Port that accepts FlowFiles arriving via S2S. The `allowRemoteAccess: true` setting makes it visible to remote RPGs during peer negotiation. Without this flag, the port would be invisible to external clusters.
+
+#### Add-Response-Metadata (UpdateAttribute)
+
+| Setting | Value |
+|---------|-------|
+| Type | `org.apache.nifi.processors.attributes.UpdateAttribute` |
+| Scheduling | Timer-driven, 0 sec (event-driven) |
+| Execution | **All Nodes** |
+| Concurrent Tasks | 1 |
+
+**Dynamic properties (attributes added to each FlowFile):**
+
+| Attribute | Value | Description |
+|-----------|-------|-------------|
+| `processed.by` | `cluster02` | Static string identifying which cluster processed it |
+| `processed.timestamp` | `${now()}` | NiFi Expression Language — evaluates to the current timestamp at processing time |
+| `response.status` | `SUCCESS` | Static string confirming successful processing |
+
+This processor stamps metadata onto each FlowFile before sending it back. These attributes are what Cluster 1's LogResponse processor will log, proving the full round-trip.
+
+The `success` relationship connects to the output port.
+
+#### Output Port: `to-cluster01`
+
+| Setting | Value |
+|---------|-------|
+| Allow Remote Access | **true** |
+| Concurrent Tasks | 1 |
+| State | RUNNING |
+
+This root-level Output Port makes processed FlowFiles available for remote pull by Cluster 1's RPG. When the RPG on Cluster 1 has the `to-cluster01` remote output port enabled, it periodically pulls completed FlowFiles from here.
+
+### Connection Configuration (Both Clusters)
+
+All connections use the default back-pressure settings:
+
+| Setting | Value |
+|---------|-------|
+| Back Pressure Object Threshold | 10,000 FlowFiles |
+| Back Pressure Data Size Threshold | 1 GB |
+
+These thresholds prevent unbounded queue growth. If a downstream component is slower than the upstream producer, NiFi will stop the upstream component when either threshold is reached.
+
+### Data Flow Logic — Step by Step
+
+1. **GenerateFlowFile** (C1, all 4 nodes) creates 1 FlowFile/min each → 4 FlowFiles/min total
+2. Each FlowFile goes into the connection queue labeled `To from-cluster01` → `success`
+3. The **RPG** picks up the FlowFile and pushes it via HTTPS to one of Cluster 2's nodes (load-balanced)
+4. **Input Port** `from-cluster01` (C2) receives the FlowFile and places it in the queue
+5. **Add-Response-Metadata** (C2) adds `processed.by`, `processed.timestamp`, and `response.status` attributes
+6. The enriched FlowFile enters the `success` queue toward the **Output Port** `to-cluster01`
+7. The **RPG** on C1 pulls the response FlowFile back from C2
+8. **LogResponse** (C1) logs all attributes and the payload to NiFi's application log, then auto-terminates
 
 ---
 
